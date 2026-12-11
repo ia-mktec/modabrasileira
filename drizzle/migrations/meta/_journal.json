@@ -36,6 +36,13 @@
       "when": 1795609550873,
       "tag": "0004_atomic_salvar_expedicao_e_modelos",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796987314235,
+      "tag": "0005_fill_tecido_entradas_cliente_id",
+      "breakpoints": true
     }
   ]
 }

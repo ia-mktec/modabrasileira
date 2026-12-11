@@ -222,7 +222,8 @@ const TecidosPage = () => {
     const dismissSaving = showSaving();
     try {
       // Save tecido to DB
-      const clienteMatch = clientes.find((c: any) => (c.razao_social || "").toLowerCase() === cliente.toLowerCase());
+      const normCli = (v: string) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+      const clienteMatch = clientes.find((c: any) => normCli(c.razao_social) === normCli(cliente));
       const totalMetragem = cores.reduce((s, c) => s + (parseFloat(c.metragemTotal) || 0), 0);
       const result = await salvarTecido({
         nome: tecido,
