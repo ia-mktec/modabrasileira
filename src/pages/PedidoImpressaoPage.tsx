@@ -7,6 +7,7 @@ import { PedidoHistoricoDialog } from "@/components/shared/PedidoHistoricoDialog
 import { useAuth } from "@/contexts/AuthContext";
 import { canAccessRoute } from "@/lib/permissions";
 import { PageLoading } from "@/components/shared/PageLoading";
+import { StorageImage } from "@/components/shared/StorageImage";
 import { formatDateBR } from "@/lib/utils";
 
 interface PedidoData {
@@ -138,7 +139,7 @@ export default function PedidoImpressaoPage() {
                     <div className="text-xs font-bold mb-1">FOTO CLIENTE {slot}</div>
                     <div className="border border-foreground bg-muted/30 flex items-center justify-center h-[220px] overflow-hidden">
                       {url ? (
-                        <img src={url} alt={`Foto cliente ${slot}`} className="w-full h-full object-contain" />
+                        <StorageImage src={url} alt={`Foto cliente ${slot}`} className="w-full h-full object-contain" />
                       ) : (
                         <span className="text-xs text-muted-foreground">Sem foto</span>
                       )}
@@ -156,7 +157,7 @@ export default function PedidoImpressaoPage() {
                   <div className="text-xs font-bold mb-1">{item.label}</div>
                   <div className="border border-foreground bg-muted/30 flex items-center justify-center h-[260px] overflow-hidden">
                     {item.url ? (
-                      <img src={item.url} alt={item.label} className="w-full h-full object-contain" />
+                      <StorageImage src={item.url} alt={item.label} className="w-full h-full object-contain" />
                     ) : (
                       <span className="text-xs text-muted-foreground">Sem foto</span>
                     )}

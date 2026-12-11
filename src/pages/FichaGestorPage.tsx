@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows } from "@/lib/fetch-all-rows";
 import { formatDateBR } from "@/lib/utils";
 import { PageLoading } from "@/components/shared/PageLoading";
+import { StorageImage } from "@/components/shared/StorageImage";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -343,7 +344,7 @@ export default function FichaGestorPage() {
         <CardContent className="p-4 grid grid-cols-1 md:grid-cols-[180px_1fr] gap-4">
           <div className="bg-muted rounded overflow-hidden flex items-center justify-center aspect-square">
             {modelo?.imagem_url ? (
-              <img src={modelo.imagem_url} alt={pedido.modelo_ref} className="w-full h-full object-contain" />
+              <StorageImage src={modelo.imagem_url} alt={pedido.modelo_ref} className="w-full h-full object-contain" />
             ) : <span className="text-xs text-muted-foreground">{t("fichaGestor.noImage")}</span>}
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">

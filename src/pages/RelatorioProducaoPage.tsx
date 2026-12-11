@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageLoading } from "@/components/shared/PageLoading";
+import { StorageImage } from "@/components/shared/StorageImage";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -116,7 +117,7 @@ function PedidoCard({
           title={t("reports.producao.card.abrirFicha")}
         >
           {imagemUrl ? (
-            <img src={imagemUrl} alt={pedido.modelo_ref} className="w-full h-full object-cover" />
+            <StorageImage src={imagemUrl} alt={pedido.modelo_ref} className="w-full h-full object-cover" />
           ) : (
             <Shirt className="w-10 h-10 text-muted-foreground" />
           )}

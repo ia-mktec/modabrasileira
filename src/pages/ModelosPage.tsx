@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { PageLoading } from "@/components/shared/PageLoading";
+import { StorageImage } from "@/components/shared/StorageImage";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -1128,7 +1129,7 @@ const ModelosPage = () => {
               />
               {modelImage ? (
                 <div className="relative w-full h-full min-h-[280px] print:min-h-[980px]">
-                  <img src={modelImage} alt="Modelo - Frente" className="w-full h-full object-contain p-2 print:p-0" />
+                  <StorageImage src={modelImage} alt="Modelo - Frente" className="w-full h-full object-contain p-2 print:p-0" />
                   <div className="absolute bottom-2 right-2 flex gap-2 print:hidden">
                     <Button
                       variant="outline"
@@ -1167,7 +1168,7 @@ const ModelosPage = () => {
               />
               {modelImageCostas ? (
                 <div className="relative w-full h-full min-h-[280px] print:min-h-[980px]">
-                  <img src={modelImageCostas} alt="Modelo - Costas" className="w-full h-full object-contain p-2 print:p-0" />
+                  <StorageImage src={modelImageCostas} alt="Modelo - Costas" className="w-full h-full object-contain p-2 print:p-0" />
                   <div className="absolute bottom-2 right-2 flex gap-2 print:hidden">
                     <Button
                       variant="outline"
@@ -1212,7 +1213,7 @@ const ModelosPage = () => {
             <div className="flex items-center justify-center min-h-[220px] print:min-h-[520px]">
               {modelImageDetalhamento ? (
                 <div className="relative w-full h-full min-h-[220px] print:min-h-[520px]">
-                  <img src={modelImageDetalhamento} alt="Detalhamento Produção" className="w-full h-full object-contain p-2 print:p-0" />
+                  <StorageImage src={modelImageDetalhamento} alt="Detalhamento Produção" className="w-full h-full object-contain p-2 print:p-0" />
                   <div className="absolute bottom-2 right-2 flex gap-2 print:hidden">
                     <Button
                       variant="outline"

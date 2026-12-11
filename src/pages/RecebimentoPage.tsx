@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { PageLoading } from "@/components/shared/PageLoading";
+import { StorageImage } from "@/components/shared/StorageImage";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -689,8 +690,8 @@ const RecebimentoPage = () => {
               <CardContent className="p-2 flex-1 flex flex-col items-center justify-center">
                 {refImage || refImageCostas ? (
                   <div className={`w-full h-full min-h-[200px] grid ${refImageCostas ? "grid-cols-2" : "grid-cols-1"} gap-2`}>
-                    {refImage && <img src={refImage} alt="Frente" className="w-full h-full object-contain rounded" />}
-                    {refImageCostas && <img src={refImageCostas} alt="Costas" className="w-full h-full object-contain rounded" />}
+                    {refImage && <StorageImage src={refImage} alt="Frente" className="w-full h-full object-contain rounded" />}
+                    {refImageCostas && <StorageImage src={refImageCostas} alt="Costas" className="w-full h-full object-contain rounded" />}
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-muted-foreground py-8">

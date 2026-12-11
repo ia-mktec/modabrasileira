@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { formatDateBR } from "@/lib/utils";
 import { PageLoading } from "@/components/shared/PageLoading";
+import { StorageImage } from "@/components/shared/StorageImage";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -239,10 +240,10 @@ export default function FichaPedidoPage() {
             {modelo?.imagem_url || modelo?.imagem_costas_url ? (
               <div className={`grid ${modelo?.imagem_costas_url ? "grid-cols-2" : "grid-cols-1"} gap-2 w-full`}>
                 {modelo?.imagem_url && (
-                  <img src={modelo.imagem_url} alt="Modelo - Frente" className="w-full h-full object-contain p-2 max-h-[400px]" />
+                  <StorageImage src={modelo.imagem_url} alt="Modelo - Frente" className="w-full h-full object-contain p-2 max-h-[400px]" />
                 )}
                 {modelo?.imagem_costas_url && (
-                  <img src={modelo.imagem_costas_url} alt="Modelo - Costas" className="w-full h-full object-contain p-2 max-h-[400px]" />
+                  <StorageImage src={modelo.imagem_costas_url} alt="Modelo - Costas" className="w-full h-full object-contain p-2 max-h-[400px]" />
                 )}
               </div>
             ) : (
@@ -387,10 +388,10 @@ export default function FichaPedidoPage() {
           <CardContent className="p-3">
             <div className="grid grid-cols-2 gap-3">
               {modelo?.foto_cliente_1_url && (
-                <img src={modelo.foto_cliente_1_url} alt="Foto cliente 1" className="w-full max-h-[380px] object-contain border rounded" />
+                <StorageImage src={modelo.foto_cliente_1_url} alt="Foto cliente 1" className="w-full max-h-[380px] object-contain border rounded" />
               )}
               {modelo?.foto_cliente_2_url && (
-                <img src={modelo.foto_cliente_2_url} alt="Foto cliente 2" className="w-full max-h-[380px] object-contain border rounded" />
+                <StorageImage src={modelo.foto_cliente_2_url} alt="Foto cliente 2" className="w-full max-h-[380px] object-contain border rounded" />
               )}
             </div>
           </CardContent>
