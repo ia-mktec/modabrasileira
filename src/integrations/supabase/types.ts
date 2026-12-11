@@ -1304,6 +1304,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      baixar_tecido_ordem_corte: {
+        Args: { p_ordem_id: string }
+        Returns: undefined
+      }
       can_access_any_route: {
         Args: { _routes: string[]; _user_id: string }
         Returns: boolean

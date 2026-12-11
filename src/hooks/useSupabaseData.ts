@@ -365,10 +365,8 @@ export function useOrdensCorte() {
               .eq("tipo", "saida")
               .maybeSingle();
             if (movExistente) continue;
-            const { data: tecidoData } = await supabase
-              .from("tecidos").select("estoque_kg").eq("id", tecidoId).single();
-            const novoEstoque = Math.max(0, Number(tecidoData?.estoque_kg || 0) - consumoKg);
-            await supabase.from("tecidos").update({ estoque_kg: novoEstoque }).eq("id", tecidoId);
+            // O saldo (tecidos.estoque_kg) é recalculado no banco a partir das entradas
+            // marcadas como "Alocado" ao concluir a OC; aqui só registramos o histórico.
             await supabase.from("estoque_movimentacoes").insert({
               tecido_id: tecidoId,
               quantidade_kg: consumoKg,

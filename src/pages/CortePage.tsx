@@ -593,6 +593,7 @@ const CortePage = () => {
     let result;
     try {
       result = await salvarOrdem(ordemData, gradeData, aviamentosData, currentOrdemId || undefined);
+      refetchSaldos();
     } finally {
       dismissSaving();
       savingRef.current = false;

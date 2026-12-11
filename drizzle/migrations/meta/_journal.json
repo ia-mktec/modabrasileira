@@ -43,6 +43,13 @@
       "when": 1796987314235,
       "tag": "0005_fill_tecido_entradas_cliente_id",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796987567410,
+      "tag": "0006_baixa_tecido_ao_concluir_corte",
+      "breakpoints": true
     }
   ]
 }
