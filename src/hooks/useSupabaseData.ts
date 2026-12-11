@@ -192,7 +192,7 @@ export function useModelos() {
     try {
       let modeloId = existingId;
       if (existingId) {
-        const { error } = await supabase.from("modelos").update(modelo).eq("id", existingId);
+        const { error } = await supabase.from("modelos").update(modelo as any).eq("id", existingId);
         if (error) throw error;
       } else {
         const { data, error } = await supabase.from("modelos").insert(modelo as any).select("id").single();

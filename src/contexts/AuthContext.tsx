@@ -27,11 +27,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [, setPermsVersion] = useState(0);
 
-  // Re-render all auth consumers whenever the permissions matrix changes
+  // Re-render all auth consumers whenever the permissions matrix changes.
+  // A matriz é carregada junto com os perfis, somente quando existe uma sessão.
   useEffect(() => {
     const unsub = subscribeRoutePermissions(() => setPermsVersion((v) => v + 1));
-    // Load from DB once on mount
-    loadRoutePermissionsFromDB();
     return () => { unsub(); };
   }, []);
 
@@ -61,14 +60,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    // 1. Set up listener FIRST (before getSession)
+    // INITIAL_SESSION já restaura a sessão salva. Não chamamos getSession em
+    // paralelo: a duplicidade disputava a mesma sessão e derrubava consultas.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+      (_event, session) => {
         if (!mounted) return;
         setSession(session);
         setUser(session?.user ?? null);
         if (session?.user) {
-          // Defer to avoid deadlock; only mark loaded AFTER roles are fetched
+          setLoading(true);
+          // Defer para não executar consultas dentro do aviso de autenticação.
           setTimeout(async () => {
             if (!mounted) return;
             await fetchRoles(session.user.id);
@@ -80,17 +81,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
     );
-
-    // 2. Then restore session from storage
-    supabase.auth.getSession().then(async ({ data: { session: currentSession } }) => {
-      if (!mounted) return;
-      setSession(currentSession);
-      setUser(currentSession?.user ?? null);
-      if (currentSession?.user) {
-        await fetchRoles(currentSession.user.id);
-      }
-      if (mounted) setLoading(false);
-    });
 
     return () => {
       mounted = false;
