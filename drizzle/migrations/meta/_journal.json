@@ -50,6 +50,13 @@
       "when": 1796987567410,
       "tag": "0006_baixa_tecido_ao_concluir_corte",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796989387084,
+      "tag": "0007_perf_rls_initplan_and_indexes",
+      "breakpoints": true
     }
   ]
 }

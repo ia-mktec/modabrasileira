@@ -432,7 +432,7 @@ export function useExpedicao() {
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .range(from, to),
-      300,
+      1000,
     );
     if (error) { toast({ title: "Erro ao buscar expedições", description: error.message, variant: "destructive" }); }
     else setExpedicoes(data);
