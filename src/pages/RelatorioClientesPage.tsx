@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { periodoRange, dentroDoPeriodo } from "@/lib/periodo-relatorio";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, AreaChart, Area,
@@ -45,7 +46,7 @@ function monthsBack(n: number) {
 
 const RelatorioClientesPage = () => {
   const { t } = useTranslation();
-  const [periodo, setPeriodo] = useState("6m");
+  const [periodo, setPeriodo] = useState("ano_atual");
   const [selectedClientes, setSelectedClientes] = useState<string[]>([]);
   const [clientes, setClientes] = useState<any[]>([]);
   const [ordens, setOrdens] = useState<any[]>([]);
@@ -85,18 +86,14 @@ const RelatorioClientesPage = () => {
     })();
   }, []);
 
-  const cutoff = useMemo(() => {
-    if (periodo === "1m") return monthsBack(1);
-    if (periodo === "3m") return monthsBack(3);
-    if (periodo === "6m") return monthsBack(6);
-    if (periodo === "12m") return monthsBack(12);
-    return null;
-  }, [periodo]);
+  const range = useMemo(() => periodoRange(periodo), [periodo]);
+  const anosDisponiveis = useMemo(() => {
+    const set = new Set<number>();
+    ordens.forEach((o) => { if (o.data_corte) set.add(Number(String(o.data_corte).slice(0, 4))); });
+    return Array.from(set).filter((y) => y > 2000).sort((a, b) => b - a);
+  }, [ordens]);
 
-  const ordensPeriodo = useMemo(() => {
-    if (!cutoff) return ordens;
-    return ordens.filter((o) => o.data_corte && new Date(o.data_corte) >= cutoff);
-  }, [ordens, cutoff]);
+  const ordensPeriodo = useMemo(() => ordens.filter((o) => dentroDoPeriodo(o.data_corte, range)), [ordens, range]);
 
   const clienteById = useMemo(() => {
     const m = new Map<string, string>();
@@ -106,12 +103,13 @@ const RelatorioClientesPage = () => {
 
   const allClienteNames = useMemo(() => {
     const set = new Set<string>();
+    clientes.forEach((c) => { if (c.razao_social) set.add(c.razao_social); });
     ordensPeriodo.forEach((o) => {
       const name = clienteById.get(o.cliente_id) || (o.cliente_id ? t("reports.clientes.filtros.semCadastro") : t("reports.clientes.filtros.semCliente"));
       set.add(name);
     });
     return Array.from(set).sort();
-  }, [ordensPeriodo, clienteById, t]);
+  }, [clientes, ordensPeriodo, clienteById, t]);
 
   const isAllSelected = selectedClientes.length === 0;
   const activeFilter = isAllSelected ? allClienteNames : selectedClientes;
@@ -250,6 +248,10 @@ const RelatorioClientesPage = () => {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="ano_atual">{t("reports.clientes.filtros.periodos.anoAtual", { defaultValue: "Este ano" })}</SelectItem>
+              {anosDisponiveis.map((y) => (
+                <SelectItem key={y} value={`ano_${y}`}>{t("reports.clientes.filtros.periodos.ano", { defaultValue: "Ano {{ano}}", ano: y })}</SelectItem>
+              ))}
               <SelectItem value="1m">{t("reports.clientes.filtros.periodos.1m")}</SelectItem>
               <SelectItem value="3m">{t("reports.clientes.filtros.periodos.3m")}</SelectItem>
               <SelectItem value="6m">{t("reports.clientes.filtros.periodos.6m")}</SelectItem>
@@ -388,6 +390,40 @@ const RelatorioClientesPage = () => {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold">{t("reports.clientes.resumo.titulo", { defaultValue: "Resumo por cliente" })}</CardTitle>
+        </CardHeader>
+        <CardContent className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b text-muted-foreground">
+                <th className="text-left py-2 font-medium">{t("reports.clientes.resumo.cliente", { defaultValue: "Cliente" })}</th>
+                <th className="text-right py-2 font-medium">{t("reports.clientes.table.ordens")}</th>
+                <th className="text-right py-2 font-medium">{t("reports.clientes.table.pecas")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {activeFilter.map((name) => {
+                const r = pedidosPorCliente.find((p) => p.cliente === name);
+                return (
+                  <tr key={name} className="border-b">
+                    <td className="py-2">{name}</td>
+                    <td className="py-2 text-right">{r?.ordens ?? 0}</td>
+                    <td className="py-2 text-right">{(r?.pecas ?? 0).toLocaleString("pt-BR")}</td>
+                  </tr>
+                );
+              })}
+              <tr className="font-bold">
+                <td className="py-2">{t("reports.clientes.resumo.total", { defaultValue: "Total" })}</td>
+                <td className="py-2 text-right">{totalOrdens}</td>
+                <td className="py-2 text-right">{totalPecas.toLocaleString("pt-BR")}</td>
+              </tr>
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
     </div>
   );
 };
