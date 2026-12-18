@@ -20,6 +20,7 @@ import { useOrdensCorte, useModelos, useTecidos, useClientes, useAviamentos } fr
 import { useTecidoSaldos } from "@/hooks/useTecidoSaldos";
 import { Plus, Save, Trash2, Printer, Search, ImageOff, Scissors, AlertTriangle, CheckCircle, ArrowLeft, Pencil } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useFormDraft } from "@/hooks/useFormDraft";
 import { showSaving } from "@/lib/saving-toast";
 import { parseDecimalInput, validateConsumoMetros } from "@/lib/consumo-validation";
 import { findDuplicateGradeColors, isCorJaNaGrade } from "@/lib/grade-corte-utils";
@@ -372,7 +373,38 @@ const CortePage = () => {
     }
     setSearchOpen(false);
     setIsLoadedFromSearch(true);
+    markDraftClean();
   };
+
+  // ── Salvamento automático do preenchimento (rascunho) ──
+  const skipDraftRestore = useRef(!!searchParams.get("oc")).current;
+  const { markClean: markDraftClean } = useFormDraft({
+    screen: "corte",
+    enabled: !isViewOnly && !loadingOrdens && !loadingModelos && !loadingClientes,
+    value: {
+      currentOrdemId, numero, numeroPedido, modeloRef, tecido, selectedTecidoId, dataCorte, cortador,
+      enfestador, status, observacoes, consumoPorPeca, selectedClienteId, clienteNome, gradeRows,
+      aviamentos, reservaAtiva, isLoadedFromSearch,
+    },
+    isEmpty: (d) =>
+      !d.numero && !d.numeroPedido && !d.modeloRef && !d.tecido && !d.clienteNome && !d.observacoes &&
+      !d.cortador && !d.enfestador && !d.consumoPorPeca && d.aviamentos.length === 0 &&
+      d.gradeRows.every((r) => !r.cor && Object.values(r.quantidades).every((q) => !q)),
+    shouldRestore: () => !skipDraftRestore,
+    restore: (d) => {
+      setCurrentOrdemId(d.currentOrdemId ?? null);
+      setNumero(d.numero || ""); setNumeroPedido(d.numeroPedido || ""); setModeloRef(d.modeloRef || "");
+      setTecido(d.tecido || ""); setSelectedTecidoId(d.selectedTecidoId || "");
+      setDataCorte(d.dataCorte || ""); setCortador(d.cortador || ""); setEnfestador(d.enfestador || "");
+      setStatus(d.status || ""); setObservacoes(d.observacoes || ""); setConsumoPorPeca(d.consumoPorPeca || "");
+      setSelectedClienteId(d.selectedClienteId || ""); setClienteNome(d.clienteNome || "");
+      setGradeRows(Array.isArray(d.gradeRows) && d.gradeRows.length ? d.gradeRows : [createEmptyGradeRow()]);
+      setAviamentos(Array.isArray(d.aviamentos) ? d.aviamentos : []);
+      setReservaAtiva(!!d.reservaAtiva); setIsLoadedFromSearch(!!d.isLoadedFromSearch);
+      setViewMode("ficha");
+    },
+    onRestored: () => toast({ title: "Preenchimento recuperado", description: "Recuperamos o que você estava preenchendo antes de a tela fechar ou recarregar." }),
+  });
 
   const limparCampos = () => {
     setCurrentOrdemId(null);
@@ -602,6 +634,7 @@ const CortePage = () => {
     }
     if (result) {
       setCurrentOrdemId(result);
+      markDraftClean();
       toast({
         title: currentOrdemId ? "Ordem atualizada" : "Ordem salva",
         description: `Ordem ${numero} salva com sucesso. ${totalGeral} peças.`

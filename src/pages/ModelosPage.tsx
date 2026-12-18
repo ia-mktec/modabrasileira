@@ -24,6 +24,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { Plus, Save, Trash2, Printer, Search, Shirt, Upload, ClipboardCheck, X, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useFormDraft } from "@/hooks/useFormDraft";
 import { showSaving } from "@/lib/saving-toast";
 import { parseDecimalInput, validateConsumoMetros as validateConsumoValue } from "@/lib/consumo-validation";
 
@@ -316,7 +317,52 @@ const ModelosPage = () => {
     setSearchOpen(false);
     setIsLoadedFromSearch(true);
     setIsIncluding(false);
+    markDraftClean();
   };
+
+  // ── Salvamento automático do preenchimento (rascunho) ──
+  const { markClean: markDraftClean, peekDraft } = useFormDraft({
+    screen: "modelos",
+    enabled: !loadingModelos && !loadingClientes,
+    value: {
+      referencia, numeroPedido, tecido, modelo, cliente, statusKanban, pilotoEntregue, dataPedido,
+      entretela, entretelaDescricao, entreTelaQtde, entreTelaConsumoPeca,
+      forroTecido2, forroDescricao, forroQtde, forroConsumoPeca,
+      observacoes, qtdeRolos, corte, risco, fotoCliente1, fotoCliente2, aviamentos,
+      consumoMetros, consumoGramas, gradacao, gradeTamanhos, modelagemUrl,
+      modelImage, modelImageCostas, modelImageDetalhamento,
+      currentModeloId, editingPedidoNumero, isLoadedFromSearch, isIncluding,
+    },
+    isEmpty: (d) =>
+      !d.referencia && !d.numeroPedido && !d.tecido && !d.modelo && !d.cliente && !d.observacoes &&
+      !d.dataPedido && !d.consumoMetros && !d.consumoGramas && !d.modelImage && !d.modelImageCostas &&
+      !d.modelImageDetalhamento && !d.aviamentos.some((a) => a.selectedItem || a.partesQtde),
+    shouldRestore: (d) => {
+      const ep: any = (location.state as any)?.editPedido;
+      return !ep || d.editingPedidoNumero === ep.numero_pedido;
+    },
+    restore: (d) => {
+      setReferencia(d.referencia || ""); setNumeroPedido(d.numeroPedido || ""); setTecido(d.tecido || "");
+      setModelo(d.modelo || ""); setCliente(d.cliente || ""); setStatusKanban(d.statusKanban || "");
+      setPilotoEntregue(d.pilotoEntregue || ""); setDataPedido(d.dataPedido || "");
+      setEntretela(!!d.entretela); setEntreTelaDescricao(d.entretelaDescricao || "");
+      setEntreTelaQtde(d.entreTelaQtde || ""); setEntreTelaConsumoPeca(d.entreTelaConsumoPeca || "");
+      setForroTecido2(!!d.forroTecido2); setForroDescricao(d.forroDescricao || "");
+      setForroQtde(d.forroQtde || ""); setForroConsumoPeca(d.forroConsumoPeca || "");
+      setObservacoes(d.observacoes || ""); setQtdeRolos(d.qtdeRolos || ""); setCorte(d.corte || ""); setRisco(d.risco || "");
+      setFotoCliente1(d.fotoCliente1 ?? null); setFotoCliente2(d.fotoCliente2 ?? null);
+      if (Array.isArray(d.aviamentos) && d.aviamentos.length) setAviamentos(d.aviamentos);
+      setConsumoMetros(d.consumoMetros || ""); setConsumoGramas(d.consumoGramas || "");
+      if (Array.isArray(d.gradacao) && d.gradacao.length) setGradacao(d.gradacao);
+      if (d.gradeTamanhos) setGradeTamanhos(d.gradeTamanhos);
+      setModelagemUrl(d.modelagemUrl ?? null);
+      setModelImage(d.modelImage ?? null); setModelImageCostas(d.modelImageCostas ?? null);
+      setModelImageDetalhamento(d.modelImageDetalhamento ?? null);
+      setCurrentModeloId(d.currentModeloId ?? null); setEditingPedidoNumero(d.editingPedidoNumero ?? null);
+      setIsLoadedFromSearch(!!d.isLoadedFromSearch); setIsIncluding(!!d.isIncluding);
+    },
+    onRestored: () => toast({ title: "Preenchimento recuperado", description: "Recuperamos o que você estava preenchendo antes de a tela fechar ou recarregar." }),
+  });
 
   const limparCampos = () => {
     setReferencia("");setNumeroPedido("");setTecido("");setModelo("");setCliente("");setStatusKanban("");
@@ -351,6 +397,8 @@ const ModelosPage = () => {
     const epNav: any = (location.state as any)?.editPedido;
     if (!epNav || loadingModelos || modelos.length === 0) return;
     if (editingPedidoNumero === epNav.numero_pedido) return;
+    // Se há um rascunho deste mesmo pedido, ele é recuperado no lugar dos dados do banco.
+    if (peekDraft()?.editingPedidoNumero === epNav.numero_pedido) return;
 
     (async () => {
       // Busca dados FRESCOS do pedido no banco (evita usar cache stale da PedidosPage)
@@ -412,6 +460,7 @@ const ModelosPage = () => {
       }
 
       setEditingPedidoNumero(ep.numero_pedido);
+      markDraftClean();
       toast({
         title: "Pedido em edição",
         description: `${ep.numero_pedido} carregado. Altere os campos e clique em Salvar Alterações.`,
@@ -692,6 +741,7 @@ const ModelosPage = () => {
         setCurrentModeloId(result);
         setIsIncluding(false);
         setIsLoadedFromSearch(true);
+        markDraftClean();
         toast({ title: "Modelo salvo", description: `Referência ${referencia} salva com sucesso.` });
       }
     }
@@ -723,6 +773,7 @@ const ModelosPage = () => {
       setSavingModelo(false);
     }
     if (result) {
+      markDraftClean();
       toast({ title: "Modelo atualizado", description: `Referência ${referencia} foi sobrescrita com sucesso.` });
     }
   };
@@ -956,6 +1007,7 @@ const ModelosPage = () => {
       title: isEdit ? "Pedido atualizado" : "Pedido registrado",
       description: `Pedido ${numeroAtual} ${isEdit ? "atualizado" : "salvo"} com sucesso.`,
     });
+    markDraftClean();
     if (isEdit) {
       setEditingPedidoNumero(null);
       navigate("/pedidos");

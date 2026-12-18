@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -26,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [loading, setLoading] = useState(true);
   const [, setPermsVersion] = useState(0);
+  const currentUserIdRef = useRef<string | null>(null);
 
   // Re-render all auth consumers whenever the permissions matrix changes.
   // A matriz é carregada junto com os perfis, somente quando existe uma sessão.
@@ -65,10 +66,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         if (!mounted) return;
+        const newUserId = session?.user?.id ?? null;
+        const sameUser = newUserId !== null && newUserId === currentUserIdRef.current;
+        currentUserIdRef.current = newUserId;
         setSession(session);
-        setUser(session?.user ?? null);
+        // Mantém o mesmo objeto de usuário em renovações de sessão para não
+        // disparar recarregamentos nas telas que dependem dele.
+        setUser((prev) => (sameUser && prev ? prev : session?.user ?? null));
         if (session?.user) {
-          setLoading(true);
+          // Renovação de sessão / volta para a aba (mesmo usuário): atualiza os
+          // perfis em segundo plano, SEM mostrar o carregamento. Mostrar o
+          // carregamento desmontava a tela e apagava o que estava sendo digitado.
+          if (!sameUser) setLoading(true);
           // Defer para não executar consultas dentro do aviso de autenticação.
           setTimeout(async () => {
             if (!mounted) return;

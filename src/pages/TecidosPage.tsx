@@ -35,6 +35,7 @@ import { colorMatchesSearch, findCadastroCor, mergeCadastroCores } from "@/lib/c
 
 import { Plus, Trash2, Printer, Search, CheckCircle, ArrowLeft, Pencil, FileText } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useFormDraft } from "@/hooks/useFormDraft";
 
 interface CorRow {
   cor: string;
@@ -201,6 +202,22 @@ const TecidosPage = () => {
     }]);
     setViewMode("ficha");
   };
+
+  // ── Salvamento automático do preenchimento (rascunho) ──
+  useFormDraft({
+    screen: "tecidos",
+    value: { cliente, ordemCorte, modeloTecido, tecido, dataEntrada, registro, composicao, qtdeCores, cores },
+    isEmpty: (d) =>
+      !d.cliente && !d.ordemCorte && !d.modeloTecido && !d.tecido && !d.dataEntrada && !d.registro &&
+      !d.composicao && d.cores.length === 0,
+    restore: (d) => {
+      setCliente(d.cliente || ""); setOrdemCorte(d.ordemCorte || ""); setModeloTecido(d.modeloTecido || "");
+      setTecido(d.tecido || ""); setDataEntrada(d.dataEntrada || ""); setRegistro(d.registro || "");
+      setComposicao(d.composicao || ""); setQtdeCores(d.qtdeCores || "");
+      setCores(Array.isArray(d.cores) ? d.cores : []);
+    },
+    onRestored: () => toast({ title: "Preenchimento recuperado", description: "Recuperamos o que você estava preenchendo antes de a tela fechar ou recarregar." }),
+  });
 
   const limparRegistro = () => {
     setCliente(""); setOrdemCorte(""); setModeloTecido(""); setTecido("");
